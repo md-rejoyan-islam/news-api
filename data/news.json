@@ -1,0 +1,194 @@
+[
+  {
+    "title": "AI Revolution: How Machine Learning is Transforming Industries",
+    "slug": "ai-revolution-machine-learning-transforming-industries",
+    "content": "Artificial Intelligence and Machine Learning are revolutionizing various industries from healthcare to finance. Companies are investing billions in AI research and development. The technology is expected to create millions of new jobs while transforming existing ones. Experts predict that AI will be integrated into every aspect of our daily lives within the next decade.",
+    "category_slug": "technology",
+    "is_featured": true,
+    "is_published": true
+  },
+  {
+    "title": "Global Stock Markets Reach Record Highs Amid Economic Recovery",
+    "slug": "global-stock-markets-record-highs-economic-recovery",
+    "content": "Stock markets around the world have reached unprecedented levels as economies continue to recover. Investors are optimistic about corporate earnings and economic growth. Central banks have maintained supportive monetary policies, fueling market enthusiasm. Analysts advise caution as valuations remain elevated.",
+    "category_slug": "business",
+    "is_featured": true,
+    "is_published": true
+  },
+  {
+    "title": "World Cup 2026: Host Cities Announced for Historic Tournament",
+    "slug": "world-cup-2026-host-cities-announced",
+    "content": "FIFA has announced the host cities for the 2026 World Cup, which will be held across the United States, Canada, and Mexico. This will be the first World Cup with 48 teams, making it the largest in history. The tournament is expected to attract millions of fans and generate significant economic impact for host cities.",
+    "category_slug": "sports",
+    "is_featured": true,
+    "is_published": true
+  },
+  {
+    "title": "New Blockbuster Film Breaks Box Office Records Worldwide",
+    "slug": "new-blockbuster-film-breaks-box-office-records",
+    "content": "The latest superhero movie has shattered box office records, earning over $1 billion in its opening weekend. Critics praise the film for its stunning visuals and compelling storyline. The movie features an ensemble cast of A-list actors and cutting-edge special effects. Sequels are already in development.",
+    "category_slug": "entertainment",
+    "is_featured": false,
+    "is_published": true
+  },
+  {
+    "title": "Breakthrough in Cancer Research Offers New Hope for Patients",
+    "slug": "breakthrough-cancer-research-new-hope-patients",
+    "content": "Scientists have discovered a new treatment approach that shows promising results in fighting various types of cancer. The therapy uses the body's immune system to target and destroy cancer cells. Clinical trials have shown significant improvement in patient outcomes. The treatment could be available within the next few years.",
+    "category_slug": "health",
+    "is_featured": true,
+    "is_published": true
+  },
+  {
+    "title": "NASA's Mars Mission Discovers Evidence of Ancient Water",
+    "slug": "nasa-mars-mission-discovers-ancient-water",
+    "content": "NASA's latest Mars rover has found compelling evidence of ancient water on the red planet. The discovery includes mineral deposits and geological formations that suggest water once flowed on Mars. Scientists believe this increases the likelihood that Mars once harbored microbial life. Further exploration missions are planned.",
+    "category_slug": "science",
+    "is_featured": true,
+    "is_published": true
+  },
+  {
+    "title": "Major Climate Agreement Reached at International Summit",
+    "slug": "major-climate-agreement-international-summit",
+    "content": "World leaders have agreed to ambitious new targets for reducing carbon emissions. The agreement includes commitments from major economies to achieve carbon neutrality by 2050. Developing nations will receive financial support for green energy transitions. Environmental groups have cautiously welcomed the deal.",
+    "category_slug": "politics",
+    "is_featured": false,
+    "is_published": true
+  },
+  {
+    "title": "Electric Vehicles Sales Surge as Battery Technology Improves",
+    "slug": "electric-vehicles-sales-surge-battery-technology",
+    "content": "Electric vehicle sales have increased by 150% compared to last year, driven by improved battery technology and expanded charging infrastructure. Major automakers are accelerating their transition to electric vehicles. New models offer longer range and faster charging times. Government incentives continue to support adoption.",
+    "category_slug": "technology",
+    "is_featured": false,
+    "is_published": true
+  },
+  {
+    "title": "Startup Raises $500 Million in Largest Tech Funding Round",
+    "slug": "startup-raises-500-million-largest-tech-funding",
+    "content": "A promising tech startup has secured $500 million in Series D funding, valuing the company at $10 billion. The company plans to use the funds for global expansion and product development. The investment was led by top-tier venture capital firms. The startup has grown revenue by 300% year-over-year.",
+    "category_slug": "business",
+    "is_featured": false,
+    "is_published": true
+  },
+  {
+    "title": "Tennis Star Wins Record-Breaking 25th Grand Slam Title",
+    "slug": "tennis-star-wins-record-breaking-grand-slam",
+    "content": "The legendary tennis player has won their 25th Grand Slam title, cementing their status as the greatest of all time. The victory came after an epic five-set final that lasted over four hours. Fans and fellow players have praised the incredible achievement. The champion shows no signs of slowing down.",
+    "category_slug": "sports",
+    "is_featured": false,
+    "is_published": true
+  },
+  {
+    "title": "Streaming Platform Announces Major Original Content Investment",
+    "slug": "streaming-platform-major-original-content-investment",
+    "content": "A leading streaming service will invest $20 billion in original content over the next three years. The platform aims to compete with traditional studios and other streaming competitors. New productions will include films, series, and documentaries from award-winning creators. Subscribers can expect over 100 new titles annually.",
+    "category_slug": "entertainment",
+    "is_featured": false,
+    "is_published": true
+  },
+  {
+    "title": "New Study Links Diet to Mental Health Outcomes",
+    "slug": "new-study-links-diet-mental-health-outcomes",
+    "content": "Researchers have found strong connections between dietary habits and mental health conditions. The study followed 50,000 participants over ten years and found that healthy diets significantly reduced depression and anxiety symptoms. Nutritionists recommend Mediterranean-style diets for optimal mental wellness. The findings could influence future treatment approaches.",
+    "category_slug": "health",
+    "is_featured": false,
+    "is_published": true
+  },
+  {
+    "title": "Quantum Computer Achieves New Milestone in Processing Power",
+    "slug": "quantum-computer-achieves-new-milestone-processing",
+    "content": "Scientists have built a quantum computer with unprecedented processing capabilities. The machine can solve complex problems in minutes that would take traditional computers thousands of years. This breakthrough brings practical quantum computing closer to reality. Applications include drug discovery, cryptography, and climate modeling.",
+    "category_slug": "science",
+    "is_featured": true,
+    "is_published": true
+  },
+  {
+    "title": "Election Results: New Leadership Promises Economic Reform",
+    "slug": "election-results-new-leadership-economic-reform",
+    "content": "Voters have elected new leadership with a mandate for economic reform. The incoming administration has promised to focus on job creation, infrastructure investment, and tax reform. Markets have responded positively to the election results. International leaders have sent congratulations and expressed hope for cooperation.",
+    "category_slug": "politics",
+    "is_featured": false,
+    "is_published": true
+  },
+  {
+    "title": "5G Network Expansion Accelerates Across Major Cities",
+    "slug": "5g-network-expansion-accelerates-major-cities",
+    "content": "Telecommunications companies are rapidly expanding 5G coverage in urban areas worldwide. The new networks offer speeds up to 100 times faster than 4G. This will enable new applications in autonomous vehicles, smart cities, and telemedicine. Full coverage in major metros is expected within two years.",
+    "category_slug": "technology",
+    "is_featured": false,
+    "is_published": true
+  },
+  {
+    "title": "Central Bank Announces Interest Rate Decision",
+    "slug": "central-bank-announces-interest-rate-decision",
+    "content": "The central bank has decided to maintain interest rates at current levels, citing balanced economic conditions. Officials noted that inflation remains within target ranges while employment continues to strengthen. Markets had anticipated the decision and remained stable. Future rate changes will depend on economic data.",
+    "category_slug": "business",
+    "is_featured": false,
+    "is_published": true
+  },
+  {
+    "title": "Olympic Committee Reveals New Sports for 2028 Games",
+    "slug": "olympic-committee-reveals-new-sports-2028-games",
+    "content": "The International Olympic Committee has announced several new sports for the 2028 Summer Olympics. The additions aim to attract younger audiences and reflect evolving athletic interests. Athletes from around the world have begun preparing for the new competitions. The decision follows extensive consultation with sports federations.",
+    "category_slug": "sports",
+    "is_featured": false,
+    "is_published": true
+  },
+  {
+    "title": "Music Festival Announces Historic Lineup for Anniversary Year",
+    "slug": "music-festival-announces-historic-lineup-anniversary",
+    "content": "One of the world's largest music festivals has unveiled its most impressive lineup ever for its 25th anniversary. The event will feature legendary artists alongside emerging talents across multiple stages. Tickets sold out within hours of going on sale. The festival is expected to draw over 200,000 attendees.",
+    "category_slug": "entertainment",
+    "is_featured": false,
+    "is_published": true
+  },
+  {
+    "title": "New Vaccine Shows 95% Effectiveness in Clinical Trials",
+    "slug": "new-vaccine-shows-95-effectiveness-clinical-trials",
+    "content": "A newly developed vaccine has demonstrated remarkable effectiveness in preventing a widespread illness. The vaccine underwent rigorous testing with thousands of participants across multiple countries. Health authorities are reviewing the data for emergency approval. Mass production could begin within months.",
+    "category_slug": "health",
+    "is_featured": false,
+    "is_published": true
+  },
+  {
+    "title": "Telescope Captures Stunning Images of Distant Galaxy",
+    "slug": "telescope-captures-stunning-images-distant-galaxy",
+    "content": "The latest space telescope has captured breathtaking images of a galaxy 13 billion light-years away. The images reveal details about the early universe that scientists have never seen before. This discovery will help researchers understand how galaxies formed after the Big Bang. More observations are planned for the coming months.",
+    "category_slug": "science",
+    "is_featured": false,
+    "is_published": true
+  },
+  {
+    "title": "Cybersecurity Threats Increase as Remote Work Continues",
+    "slug": "cybersecurity-threats-increase-remote-work-continues",
+    "content": "Companies are facing unprecedented cybersecurity challenges as remote work becomes permanent for many employees. Hackers are exploiting vulnerabilities in home networks and personal devices. Security experts recommend multi-factor authentication and VPN usage. Organizations are investing heavily in employee security training.",
+    "category_slug": "technology",
+    "is_featured": false,
+    "is_published": false
+  },
+  {
+    "title": "Renewable Energy Investments Reach All-Time High",
+    "slug": "renewable-energy-investments-reach-all-time-high",
+    "content": "Global investments in renewable energy have surpassed $500 billion for the first time. Solar and wind projects account for the majority of new investments. Countries are racing to meet climate commitments and reduce dependence on fossil fuels. Industry experts predict continued growth for the next decade.",
+    "category_slug": "business",
+    "is_featured": false,
+    "is_published": false
+  },
+  {
+    "title": "Young Athletes Break Multiple World Records at Championships",
+    "slug": "young-athletes-break-multiple-world-records",
+    "content": "Several young athletes have shattered long-standing world records at the recent world championships. The performances signal a new generation of exceptional talent in track and field. Coaches attribute the success to improved training methods and nutrition. These athletes are now favorites for upcoming Olympic medals.",
+    "category_slug": "sports",
+    "is_featured": false,
+    "is_published": false
+  },
+  {
+    "title": "Award Season Predictions: Critics Weigh In on Top Contenders",
+    "slug": "award-season-predictions-critics-top-contenders",
+    "content": "Film critics are making their predictions for the upcoming award season. Several independent films are emerging as frontrunners alongside major studio releases. The competition is expected to be fierce across all major categories. Campaigning has already begun as studios promote their contenders.",
+    "category_slug": "entertainment",
+    "is_featured": false,
+    "is_published": false
+  }
+]

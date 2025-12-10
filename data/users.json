@@ -1,0 +1,86 @@
+[
+  {
+    "name": "Admin User",
+    "email": "admin@example.com",
+    "password": "Admin@123",
+    "role": "admin",
+    "status": "active"
+  },
+  {
+    "name": "John Editor",
+    "email": "john.editor@example.com",
+    "password": "Editor@123",
+    "role": "editor",
+    "status": "active"
+  },
+  {
+    "name": "Sarah Writer",
+    "email": "sarah.writer@example.com",
+    "password": "Editor@123",
+    "role": "editor",
+    "status": "active"
+  },
+  {
+    "name": "Mike Johnson",
+    "email": "mike.johnson@example.com",
+    "password": "Editor@123",
+    "role": "editor",
+    "status": "active"
+  },
+  {
+    "name": "Emily Davis",
+    "email": "emily.davis@example.com",
+    "password": "Editor@123",
+    "role": "editor",
+    "status": "active"
+  },
+  {
+    "name": "David Wilson",
+    "email": "david.wilson@example.com",
+    "password": "Viewer@123",
+    "role": "viewer",
+    "status": "active"
+  },
+  {
+    "name": "Lisa Brown",
+    "email": "lisa.brown@example.com",
+    "password": "Viewer@123",
+    "role": "viewer",
+    "status": "active"
+  },
+  {
+    "name": "James Taylor",
+    "email": "james.taylor@example.com",
+    "password": "Viewer@123",
+    "role": "viewer",
+    "status": "active"
+  },
+  {
+    "name": "Anna Martinez",
+    "email": "anna.martinez@example.com",
+    "password": "Viewer@123",
+    "role": "viewer",
+    "status": "inactive"
+  },
+  {
+    "name": "Robert Anderson",
+    "email": "robert.anderson@example.com",
+    "password": "Viewer@123",
+    "role": "viewer",
+    "status": "active"
+  },
+  {
+    "name": "Jennifer Thomas",
+    "email": "jennifer.thomas@example.com",
+    "password": "Editor@123",
+    "role": "editor",
+    "status": "active"
+  },
+  {
+    "name": "William Garcia",
+    "email": "william.garcia@example.com",
+    "password": "Viewer@123",
+    "role": "viewer",
+    "status": "active"
+  }
+]

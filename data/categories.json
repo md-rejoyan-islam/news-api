@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Technology",
+    "slug": "technology",
+    "description": "Latest news about technology, gadgets, and innovation",
+    "is_active": true
+  },
+  {
+    "name": "Business",
+    "slug": "business",
+    "description": "Business news, market updates, and financial insights",
+    "is_active": true
+  },
+  {
+    "name": "Sports",
+    "slug": "sports",
+    "description": "Sports news, match results, and athlete updates",
+    "is_active": true
+  },
+  {
+    "name": "Entertainment",
+    "slug": "entertainment",
+    "description": "Movies, music, celebrities, and pop culture news",
+    "is_active": true
+  },
+  {
+    "name": "Health",
+    "slug": "health",
+    "description": "Health tips, medical breakthroughs, and wellness advice",
+    "is_active": true
+  },
+  {
+    "name": "Science",
+    "slug": "science",
+    "description": "Scientific discoveries, research, and space exploration",
+    "is_active": true
+  },
+  {
+    "name": "Politics",
+    "slug": "politics",
+    "description": "Political news, government updates, and policy analysis",
+    "is_active": true
+  },
+  {
+    "name": "Travel",
+    "slug": "travel",
+    "description": "Travel destinations, tips, and tourism news",
+    "is_active": false
+  }
+]

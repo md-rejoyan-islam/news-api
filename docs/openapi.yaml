@@ -1,0 +1,2698 @@
+openapi: 3.1.0
+info:
+  title: News App API
+  description: |
+    A comprehensive REST API for managing news articles, categories, users, and analytics.
+
+    ## Authentication
+    This API uses JWT Bearer tokens for authentication. Include the token in the Authorization header:
+    ```
+    Authorization: Bearer <access_token>
+    ```
+
+    ## Roles
+    - **admin**: Full access to all endpoints
+    - **editor**: Can manage news articles and view analytics
+    - **viewer**: Read-only access to public endpoints
+
+    ## Field Selection
+    Many endpoints support field selection via the `fields` query parameter.
+    Use comma-separated field names to request specific fields only.
+
+    ## Pagination
+    List endpoints support pagination with `page` and `limit` parameters.
+    Response includes pagination metadata with total items and pages.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:5000/api/v1
+    description: Development server
+
+tags:
+  - name: Auth
+    description: Authentication and user profile management
+  - name: Users
+    description: User management (Admin only)
+  - name: Categories
+    description: Category management
+  - name: News
+    description: News article management
+  - name: Analytics
+    description: Analytics and reporting (Admin/Editor only)
+  - name: Seed
+    description: Database seeding (Development only)
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT access token
+
+  schemas:
+    # Common Schemas
+    Error:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: "Validation error"
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              path:
+                type: string
+                example: "email"
+              message:
+                type: string
+                example: "Please provide a valid email address"
+        stack:
+          type: string
+          description: Stack trace (only in development)
+
+    Pagination:
+      type: object
+      properties:
+        items:
+          type: integer
+          example: 100
+        limit:
+          type: integer
+          example: 10
+        page:
+          type: integer
+          example: 1
+        totalPages:
+          type: integer
+          example: 10
+
+    # User Schemas
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "Admin User"
+        email:
+          type: string
+          format: email
+          example: "admin@example.com"
+        bio:
+          type: string
+          nullable: true
+          example: "System administrator"
+        role:
+          type: string
+          enum: [admin, editor, viewer]
+          example: "admin"
+        is_active:
+          type: boolean
+          example: true
+        last_login:
+          type: string
+          format: date-time
+          nullable: true
+          example: "2025-12-10T15:30:00Z"
+        created_at:
+          type: string
+          format: date-time
+          example: "2025-01-15T10:00:00Z"
+        updated_at:
+          type: string
+          format: date-time
+          example: "2025-12-10T15:30:00Z"
+
+    UserCreate:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        name:
+          type: string
+          minLength: 1
+          example: "John Editor"
+        email:
+          type: string
+          format: email
+          example: "john.editor@example.com"
+        password:
+          type: string
+          minLength: 6
+          example: "Editor@123"
+        role:
+          type: string
+          enum: [admin, editor, viewer]
+          example: "editor"
+        is_active:
+          type: boolean
+          example: true
+
+    UserUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 1
+          example: "Jane Smith Updated"
+        bio:
+          type: string
+          minLength: 6
+          example: "Updated bio information"
+        role:
+          type: string
+          enum: [admin, editor, viewer]
+          example: "admin"
+        is_active:
+          type: boolean
+          example: true
+
+    # Category Schemas
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "Technology"
+        description:
+          type: string
+          nullable: true
+          example: "Latest news about technology, gadgets, and innovation"
+        slug:
+          type: string
+          example: "technology"
+        is_active:
+          type: boolean
+          example: true
+        parent_id:
+          type: integer
+          nullable: true
+          example: null
+        created_at:
+          type: string
+          format: date-time
+          example: "2025-01-15T10:00:00Z"
+        updated_at:
+          type: string
+          format: date-time
+          example: "2025-12-10T15:30:00Z"
+
+    CategoryCreate:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          example: "Science"
+        description:
+          type: string
+          example: "Scientific discoveries, research, and space exploration"
+        slug:
+          type: string
+          pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          example: "science"
+        is_active:
+          type: boolean
+          example: true
+        parent_id:
+          type: integer
+          nullable: true
+          example: null
+
+    CategoryUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 1
+          example: "Science & Research"
+        description:
+          type: string
+          example: "Updated description"
+        slug:
+          type: string
+          pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          example: "science-research"
+        is_active:
+          type: boolean
+          example: true
+        parent_id:
+          type: integer
+          nullable: true
+          example: null
+
+    # News Schemas
+    News:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: "AI Revolution: How Machine Learning is Transforming Industries"
+        content:
+          type: string
+          example: "Artificial Intelligence and Machine Learning are revolutionizing various industries from healthcare to finance..."
+        slug:
+          type: string
+          example: "ai-revolution-machine-learning-transforming-industries"
+        author_id:
+          type: integer
+          example: 2
+        category_id:
+          type: integer
+          example: 1
+        is_featured:
+          type: boolean
+          example: true
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+          example: "2025-12-10 12:00:00"
+        created_at:
+          type: string
+          format: date-time
+          example: "2025-12-10 10:00:00"
+        updated_at:
+          type: string
+          format: date-time
+          example: "2025-12-10 12:00:00"
+        author_name:
+          type: string
+          example: "John Editor"
+        author_email:
+          type: string
+          example: "john.editor@example.com"
+        category_name:
+          type: string
+          example: "Technology"
+        category_slug:
+          type: string
+          example: "technology"
+
+    NewsCreate:
+      type: object
+      required:
+        - title
+        - content
+        - category_id
+      properties:
+        title:
+          type: string
+          minLength: 1
+          example: "Global Stock Markets Reach Record Highs Amid Economic Recovery"
+        content:
+          type: string
+          minLength: 1
+          example: "Stock markets around the world have reached unprecedented levels as economies continue to recover..."
+        category_id:
+          type: integer
+          example: 2
+        slug:
+          type: string
+          pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          example: "global-stock-markets-record-highs-economic-recovery"
+        is_featured:
+          type: boolean
+          example: true
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+          example: "2025-12-11T09:00:00Z"
+
+    NewsUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        title:
+          type: string
+          minLength: 1
+          example: "Breakthrough in Cancer Research Offers New Hope for Patients"
+        content:
+          type: string
+          minLength: 1
+          example: "Scientists have discovered a new treatment approach that shows promising results in fighting various types of cancer..."
+        category_id:
+          type: integer
+          example: 5
+        slug:
+          type: string
+          pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          example: "breakthrough-cancer-research-new-hope-patients"
+        is_featured:
+          type: boolean
+          example: true
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+          example: "2025-12-11T10:00:00Z"
+
+    # Auth Schemas
+    RegisterRequest:
+      type: object
+      required:
+        - name
+        - email
+        - password
+      properties:
+        name:
+          type: string
+          minLength: 2
+          example: "New User"
+        email:
+          type: string
+          format: email
+          example: "newuser@example.com"
+        password:
+          type: string
+          minLength: 6
+          example: "SecurePassword123"
+
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: "admin@example.com"
+        password:
+          type: string
+          minLength: 6
+          example: "Admin@123"
+
+    LoginResponse:
+      type: object
+      properties:
+        access_token:
+          type: string
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        refresh_token:
+          type: string
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        user:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 1
+            name:
+              type: string
+              example: "Admin User"
+            email:
+              type: string
+              example: "admin@example.com"
+            role:
+              type: string
+              example: "admin"
+
+    RefreshTokenRequest:
+      type: object
+      required:
+        - refresh_token
+      properties:
+        refresh_token:
+          type: string
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+
+    UpdateMeRequest:
+      type: object
+      minProperties: 1
+      properties:
+        name:
+          type: string
+          minLength: 1
+          example: "Updated Name"
+        email:
+          type: string
+          format: email
+          example: "updated@example.com"
+        bio:
+          type: string
+          maxLength: 500
+          example: "Updated bio information"
+
+    ChangePasswordRequest:
+      type: object
+      required:
+        - old_password
+        - new_password
+      properties:
+        old_password:
+          type: string
+          minLength: 6
+          example: "OldPassword123"
+        new_password:
+          type: string
+          minLength: 6
+          example: "NewPassword456"
+
+    # Analytics Schemas
+    DashboardOverview:
+      type: object
+      properties:
+        total_news:
+          type: integer
+          example: 150
+        total_categories:
+          type: integer
+          example: 8
+        total_users:
+          type: integer
+          example: 25
+        published_news:
+          type: integer
+          example: 120
+        draft_news:
+          type: integer
+          example: 30
+        featured_news:
+          type: integer
+          example: 10
+
+    TotalViews:
+      type: object
+      properties:
+        total_views:
+          type: integer
+          example: 5000
+        unique_visitors:
+          type: integer
+          example: 1200
+        articles_with_views:
+          type: integer
+          example: 85
+
+    MostViewedNews:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: "Most Popular Article"
+        slug:
+          type: string
+          example: "most-popular-article"
+        category_name:
+          type: string
+          example: "Technology"
+        author_name:
+          type: string
+          example: "John Editor"
+        is_featured:
+          type: boolean
+          example: true
+        published_at:
+          type: string
+          format: date-time
+          example: "2025-12-01T10:00:00Z"
+        view_count:
+          type: integer
+          example: 500
+
+    ViewsByDevice:
+      type: object
+      properties:
+        desktop:
+          type: integer
+          example: 3000
+        mobile:
+          type: integer
+          example: 1500
+        tablet:
+          type: integer
+          example: 500
+
+    ViewsByHour:
+      type: object
+      additionalProperties:
+        type: integer
+      example:
+        "0": 50
+        "1": 30
+        "8": 200
+        "12": 350
+        "18": 400
+        "23": 100
+
+    UserPostAnalytics:
+      type: object
+      properties:
+        user_id:
+          type: integer
+          example: 2
+        user_name:
+          type: string
+          example: "John Editor"
+        user_email:
+          type: string
+          example: "john.editor@example.com"
+        role:
+          type: string
+          example: "editor"
+        total_posts:
+          type: integer
+          example: 25
+        published_posts:
+          type: integer
+          example: 20
+        draft_posts:
+          type: integer
+          example: 5
+        featured_posts:
+          type: integer
+          example: 3
+
+    # Seed Schemas
+    SeedResult:
+      type: object
+      properties:
+        users:
+          type: object
+          properties:
+            inserted:
+              type: integer
+              example: 12
+            skipped:
+              type: integer
+              example: 0
+        categories:
+          type: object
+          properties:
+            inserted:
+              type: integer
+              example: 8
+            skipped:
+              type: integer
+              example: 0
+        news:
+          type: object
+          properties:
+            inserted:
+              type: integer
+              example: 24
+            skipped:
+              type: integer
+              example: 0
+
+  parameters:
+    # Common Query Parameters
+    PageParam:
+      name: page
+      in: query
+      description: Page number for pagination
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+      example: 1
+
+    LimitParam:
+      name: limit
+      in: query
+      description: Number of items per page (max 100)
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 10
+      example: 10
+
+    SortByParam:
+      name: sortBy
+      in: query
+      description: Field to sort by
+      schema:
+        type: string
+      example: "created_at"
+
+    SortOrderParam:
+      name: sortOrder
+      in: query
+      description: Sort direction
+      schema:
+        type: string
+        enum: [asc, desc]
+        default: desc
+      example: "desc"
+
+    SearchParam:
+      name: search
+      in: query
+      description: Search term
+      schema:
+        type: string
+      example: "technology"
+
+    # Date Range Parameters
+    PeriodParam:
+      name: period
+      in: query
+      description: Predefined time period filter
+      schema:
+        type: string
+        enum: [today, week, month, year]
+      example: "month"
+
+    StartDateParam:
+      name: start_date
+      in: query
+      description: Start date for custom range (YYYY-MM-DD)
+      schema:
+        type: string
+        format: date
+      example: "2025-01-01"
+
+    EndDateParam:
+      name: end_date
+      in: query
+      description: End date for custom range (YYYY-MM-DD)
+      schema:
+        type: string
+        format: date
+      example: "2025-12-31"
+
+  responses:
+    Unauthorized:
+      description: Authentication required
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            success: false
+            message: "Access denied. Please login."
+            errors: []
+
+    Forbidden:
+      description: Insufficient permissions
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            success: false
+            message: "Access denied. Insufficient permissions."
+            errors: []
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            success: false
+            message: "Resource not found"
+            errors: []
+
+    ValidationError:
+      description: Validation error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            success: false
+            message: "Validation error"
+            errors:
+              - path: "email"
+                message: "Please provide a valid email address"
+
+paths:
+  # =====================
+  # AUTH ENDPOINTS
+  # =====================
+  /auth/register:
+    post:
+      tags:
+        - Auth
+      summary: Register a new user
+      description: Create a new user account. Must be logged out to access this endpoint.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+            example:
+              name: "David Wilson"
+              email: "david.wilson@example.com"
+              password: "Viewer@123"
+      responses:
+        "201":
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "User registered successfully"
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 13
+        "409":
+          description: Email already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                success: false
+                message: "Email already exists"
+                errors: []
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /auth/login:
+    post:
+      tags:
+        - Auth
+      summary: Login user
+      description: Authenticate user and receive JWT tokens. Must be logged out to access this endpoint.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+            example:
+              email: "admin@example.com"
+              password: "Admin@123"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Login successful"
+                  data:
+                    $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                success: false
+                message: "Invalid email or password"
+                errors: []
+
+  /auth/refresh:
+    post:
+      tags:
+        - Auth
+      summary: Refresh access token
+      description: Get a new access token using a valid refresh token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshTokenRequest"
+            example:
+              refresh_token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+      responses:
+        "200":
+          description: Token refreshed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Token refreshed"
+                  data:
+                    type: object
+                    properties:
+                      access_token:
+                        type: string
+                        example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        "401":
+          description: Invalid or expired refresh token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /auth/logout:
+    post:
+      tags:
+        - Auth
+      summary: Logout user
+      description: Invalidate user session
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Logout successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Logout successful"
+                  data:
+                    type: object
+                    properties:
+                      success:
+                        type: boolean
+                        example: true
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /auth/me:
+    get:
+      tags:
+        - Auth
+      summary: Get current user profile
+      description: Retrieve the authenticated user's profile
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: fields
+          in: query
+          description: "Comma-separated list of fields to return. Valid: id, name, email, bio, role, created_at, updated_at"
+          schema:
+            type: string
+          example: "id,name,email,role"
+      responses:
+        "200":
+          description: User profile fetched
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "User fetched"
+                  data:
+                    $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    put:
+      tags:
+        - Auth
+      summary: Update current user profile
+      description: Update the authenticated user's profile information
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMeRequest"
+            example:
+              name: "Mike Johnson"
+              bio: "Tech enthusiast and news writer"
+      responses:
+        "200":
+          description: Profile updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Profile updated"
+                  data:
+                    $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /auth/me/password:
+    patch:
+      tags:
+        - Auth
+      summary: Change password
+      description: Change the authenticated user's password
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordRequest"
+            example:
+              old_password: "Editor@123"
+              new_password: "NewEditor@456"
+      responses:
+        "200":
+          description: Password changed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Password changed"
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+        "401":
+          description: Old password incorrect
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  # =====================
+  # USERS ENDPOINTS (Admin only)
+  # =====================
+  /users:
+    get:
+      tags:
+        - Users
+      summary: List all users
+      description: Get paginated list of users. Admin only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/SearchParam"
+        - name: role
+          in: query
+          description: Filter by role
+          schema:
+            type: string
+            enum: [admin, editor, viewer]
+          example: "editor"
+        - name: fields
+          in: query
+          description: "Comma-separated fields. Valid: id, name, email, is_active, role, last_login, bio, created_at, updated_at"
+          schema:
+            type: string
+          example: "id,name,email,role"
+        - $ref: "#/components/parameters/PageParam"
+        - $ref: "#/components/parameters/LimitParam"
+        - $ref: "#/components/parameters/SortByParam"
+        - $ref: "#/components/parameters/SortOrderParam"
+      responses:
+        "200":
+          description: Users list fetched
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Users fetched"
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/User"
+                  pagination:
+                    $ref: "#/components/schemas/Pagination"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      tags:
+        - Users
+      summary: Create a new user
+      description: Create a new user account. Admin only.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserCreate"
+            example:
+              name: "John Editor"
+              email: "john.editor@example.com"
+              password: "Editor@123"
+              role: "editor"
+              is_active: true
+      responses:
+        "201":
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "User created"
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 14
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: Email already in use
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /users/{id}:
+    get:
+      tags:
+        - Users
+      summary: Get user by ID
+      description: Get a specific user's details. Admin only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: User ID
+          schema:
+            type: integer
+          example: 1
+        - name: fields
+          in: query
+          description: Comma-separated fields to return
+          schema:
+            type: string
+          example: "id,name,email,role"
+      responses:
+        "200":
+          description: User fetched
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "User fetched"
+                  data:
+                    $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags:
+        - Users
+      summary: Update user
+      description: Update a user's information. Admin only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: User ID
+          schema:
+            type: integer
+          example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+            example:
+              name: "Sarah Writer"
+              role: "editor"
+      responses:
+        "200":
+          description: User updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "User updated"
+                  data:
+                    $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags:
+        - Users
+      summary: Delete user
+      description: Soft delete a user (sets deleted_at). Admin only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: User ID
+          schema:
+            type: integer
+          example: 1
+      responses:
+        "200":
+          description: User deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "User deleted"
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /users/{id}/status:
+    patch:
+      tags:
+        - Users
+      summary: Change user status
+      description: Activate or deactivate a user. Admin only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: User ID
+          schema:
+            type: integer
+          example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - is_active
+              properties:
+                is_active:
+                  type: boolean
+            example:
+              is_active: false
+      responses:
+        "200":
+          description: Status changed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "User status changed"
+                  data:
+                    $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /users/{id}/change-password:
+    patch:
+      tags:
+        - Users
+      summary: Change user password (admin)
+      description: Admin can change any user's password. Admin only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: User ID
+          schema:
+            type: integer
+          example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - password
+              properties:
+                password:
+                  type: string
+                  minLength: 6
+            example:
+              password: "NewPassword123"
+      responses:
+        "200":
+          description: Password changed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Password changed"
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  # =====================
+  # CATEGORIES ENDPOINTS
+  # =====================
+  /categories:
+    get:
+      tags:
+        - Categories
+      summary: List all categories
+      description: Get paginated list of categories. Public endpoint.
+      parameters:
+        - $ref: "#/components/parameters/SearchParam"
+        - name: is_active
+          in: query
+          description: Filter by active status
+          schema:
+            type: string
+            enum: ["true", "false"]
+          example: "true"
+        - name: parent_id
+          in: query
+          description: Filter by parent category ID
+          schema:
+            type: integer
+          example: 1
+        - name: fields
+          in: query
+          description: "Comma-separated fields. Valid: id, name, description, slug, is_active, parent_id, created_at, updated_at"
+          schema:
+            type: string
+          example: "id,name,slug"
+        - $ref: "#/components/parameters/PageParam"
+        - $ref: "#/components/parameters/LimitParam"
+        - $ref: "#/components/parameters/SortByParam"
+        - $ref: "#/components/parameters/SortOrderParam"
+      responses:
+        "200":
+          description: Categories list fetched
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Categories fetched"
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Category"
+                  pagination:
+                    $ref: "#/components/schemas/Pagination"
+    post:
+      tags:
+        - Categories
+      summary: Create category
+      description: Create a new category. Admin only.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryCreate"
+            example:
+              name: "Technology"
+              description: "Latest news about technology, gadgets, and innovation"
+              slug: "technology"
+              is_active: true
+      responses:
+        "201":
+          description: Category created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Category created"
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 9
+                      slug:
+                        type: string
+                        example: "technology"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: Slug already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /categories/{id}:
+    get:
+      tags:
+        - Categories
+      summary: Get category by ID
+      description: Get a specific category's details. Public endpoint.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Category ID
+          schema:
+            type: integer
+          example: 1
+        - name: fields
+          in: query
+          description: Comma-separated fields to return
+          schema:
+            type: string
+          example: "id,name,slug"
+      responses:
+        "200":
+          description: Category fetched
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Category fetched"
+                  data:
+                    $ref: "#/components/schemas/Category"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags:
+        - Categories
+      summary: Update category
+      description: Update a category. Admin only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Category ID
+          schema:
+            type: integer
+          example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryUpdate"
+            example:
+              name: "Business & Finance"
+              description: "Business news, market updates, and financial insights"
+      responses:
+        "200":
+          description: Category updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Category updated"
+                  data:
+                    $ref: "#/components/schemas/Category"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags:
+        - Categories
+      summary: Delete category
+      description: Soft delete a category. Admin only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Category ID
+          schema:
+            type: integer
+          example: 1
+      responses:
+        "200":
+          description: Category deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Category deleted"
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /categories/slug/{slug}:
+    get:
+      tags:
+        - Categories
+      summary: Get category by slug
+      description: Get a category by its slug. Public endpoint.
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          description: Category slug
+          schema:
+            type: string
+          example: "technology"
+      responses:
+        "200":
+          description: Category fetched
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Category fetched"
+                  data:
+                    $ref: "#/components/schemas/Category"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /categories/{id}/children:
+    get:
+      tags:
+        - Categories
+      summary: Get child categories
+      description: Get all child categories of a parent category. Public endpoint.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Parent category ID
+          schema:
+            type: integer
+          example: 1
+      responses:
+        "200":
+          description: Child categories fetched
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Child categories fetched"
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Category"
+
+  /categories/{id}/status:
+    patch:
+      tags:
+        - Categories
+      summary: Change category status
+      description: Activate or deactivate a category. Admin only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Category ID
+          schema:
+            type: integer
+          example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - is_active
+              properties:
+                is_active:
+                  type: boolean
+            example:
+              is_active: false
+      responses:
+        "200":
+          description: Status changed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Category status changed"
+                  data:
+                    $ref: "#/components/schemas/Category"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  # =====================
+  # NEWS ENDPOINTS
+  # =====================
+  /news:
+    get:
+      tags:
+        - News
+      summary: List all news articles
+      description: Get paginated list of news articles. Public endpoint.
+      parameters:
+        - $ref: "#/components/parameters/SearchParam"
+        - name: category_id
+          in: query
+          description: Filter by category ID
+          schema:
+            type: integer
+          example: 1
+        - name: author_id
+          in: query
+          description: Filter by author ID
+          schema:
+            type: integer
+          example: 2
+        - name: is_featured
+          in: query
+          description: Filter by featured status
+          schema:
+            type: string
+            enum: ["true", "false"]
+          example: "true"
+        - name: is_published
+          in: query
+          description: Filter by published status
+          schema:
+            type: string
+            enum: ["true", "false"]
+          example: "true"
+        - name: fields
+          in: query
+          description: "Comma-separated fields. Valid: id, title, content, slug, author_id, category_id, is_featured, published_at, created_at, updated_at"
+          schema:
+            type: string
+          example: "id,title,slug,published_at"
+        - $ref: "#/components/parameters/PageParam"
+        - $ref: "#/components/parameters/LimitParam"
+        - $ref: "#/components/parameters/SortByParam"
+        - $ref: "#/components/parameters/SortOrderParam"
+      responses:
+        "200":
+          description: News articles list fetched
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "News articles fetched"
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/News"
+                  pagination:
+                    $ref: "#/components/schemas/Pagination"
+    post:
+      tags:
+        - News
+      summary: Create news article
+      description: Create a new news article. Admin/Editor only.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewsCreate"
+            example:
+              title: "AI Revolution: How Machine Learning is Transforming Industries"
+              content: "Artificial Intelligence and Machine Learning are revolutionizing various industries from healthcare to finance. Companies are investing billions in AI research and development."
+              category_id: 1
+              slug: "ai-revolution-machine-learning-transforming-industries"
+              is_featured: true
+              published_at: "2025-12-11 10:00:00"
+      responses:
+        "201":
+          description: News article created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "News article created"
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 25
+                      slug:
+                        type: string
+                        example: "ai-revolution-machine-learning-transforming-industries"
+        "400":
+          description: Category not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: Slug already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /news/{id}:
+    get:
+      tags:
+        - News
+      summary: Get news article by ID
+      description: Get a specific news article. Public endpoint. Automatically tracks view.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: News article ID
+          schema:
+            type: integer
+          example: 1
+        - name: fields
+          in: query
+          description: Comma-separated fields to return
+          schema:
+            type: string
+          example: "id,title,content,author_name"
+      responses:
+        "200":
+          description: News article fetched
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "News article fetched"
+                  data:
+                    $ref: "#/components/schemas/News"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags:
+        - News
+      summary: Update news article
+      description: Update a news article. Admin/Editor only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: News article ID
+          schema:
+            type: integer
+          example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewsUpdate"
+            example:
+              title: "Global Stock Markets Reach Record Highs Amid Economic Recovery"
+              content: "Stock markets around the world have reached unprecedented levels as economies continue to recover. Investors are optimistic about corporate earnings and economic growth."
+      responses:
+        "200":
+          description: News article updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "News article updated"
+                  data:
+                    $ref: "#/components/schemas/News"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags:
+        - News
+      summary: Delete news article
+      description: Soft delete a news article. Admin only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: News article ID
+          schema:
+            type: integer
+          example: 1
+      responses:
+        "200":
+          description: News article deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "News article deleted"
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /news/slug/{slug}:
+    get:
+      tags:
+        - News
+      summary: Get news article by slug
+      description: Get a news article by its slug. Public endpoint. Automatically tracks view.
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          description: News article slug
+          schema:
+            type: string
+          example: "ai-revolution-machine-learning-transforming-industries"
+      responses:
+        "200":
+          description: News article fetched
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "News article fetched"
+                  data:
+                    $ref: "#/components/schemas/News"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /news/featured:
+    get:
+      tags:
+        - News
+      summary: Get featured news articles
+      description: Get published and featured news articles. Public endpoint.
+      parameters:
+        - $ref: "#/components/parameters/PageParam"
+        - $ref: "#/components/parameters/LimitParam"
+        - $ref: "#/components/parameters/SortByParam"
+        - $ref: "#/components/parameters/SortOrderParam"
+      responses:
+        "200":
+          description: Featured news fetched
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Featured news articles fetched"
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/News"
+                  pagination:
+                    $ref: "#/components/schemas/Pagination"
+
+  /news/category/{categoryId}:
+    get:
+      tags:
+        - News
+      summary: Get news by category
+      description: Get news articles filtered by category. Public endpoint.
+      parameters:
+        - name: categoryId
+          in: path
+          required: true
+          description: Category ID
+          schema:
+            type: integer
+          example: 1
+        - $ref: "#/components/parameters/PageParam"
+        - $ref: "#/components/parameters/LimitParam"
+        - $ref: "#/components/parameters/SortByParam"
+        - $ref: "#/components/parameters/SortOrderParam"
+      responses:
+        "200":
+          description: News by category fetched
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "News articles by category fetched"
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/News"
+                  pagination:
+                    $ref: "#/components/schemas/Pagination"
+
+  /news/author/{authorId}:
+    get:
+      tags:
+        - News
+      summary: Get news by author
+      description: Get news articles filtered by author. Public endpoint.
+      parameters:
+        - name: authorId
+          in: path
+          required: true
+          description: Author user ID
+          schema:
+            type: integer
+          example: 2
+        - $ref: "#/components/parameters/PageParam"
+        - $ref: "#/components/parameters/LimitParam"
+        - $ref: "#/components/parameters/SortByParam"
+        - $ref: "#/components/parameters/SortOrderParam"
+      responses:
+        "200":
+          description: News by author fetched
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "News articles by author fetched"
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/News"
+                  pagination:
+                    $ref: "#/components/schemas/Pagination"
+
+  /news/{id}/featured:
+    patch:
+      tags:
+        - News
+      summary: Toggle featured status
+      description: Set or unset featured status. Admin/Editor only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: News article ID
+          schema:
+            type: integer
+          example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - is_featured
+              properties:
+                is_featured:
+                  type: boolean
+            example:
+              is_featured: true
+      responses:
+        "200":
+          description: Featured status updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "News article featured status updated"
+                  data:
+                    $ref: "#/components/schemas/News"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /news/{id}/publish:
+    patch:
+      tags:
+        - News
+      summary: Publish news article
+      description: Publish a news article with optional publish date. Admin/Editor only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: News article ID
+          schema:
+            type: integer
+          example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                published_at:
+                  type: string
+                  format: date-time
+                  nullable: true
+                  description: Optional publish date. Defaults to current time if not provided.
+            example:
+              published_at: "2025-12-11 12:00:00"
+      responses:
+        "200":
+          description: News article published
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "News article published"
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      published_at:
+                        type: string
+                        example: "2025-12-11 12:00:00"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /news/{id}/unpublish:
+    patch:
+      tags:
+        - News
+      summary: Unpublish news article
+      description: Unpublish a news article (set published_at to null). Admin/Editor only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: News article ID
+          schema:
+            type: integer
+          example: 1
+      responses:
+        "200":
+          description: News article unpublished
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "News article unpublished"
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      published_at:
+                        type: string
+                        nullable: true
+                        example: null
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /news/{id}/view:
+    post:
+      tags:
+        - News
+      summary: Track news view
+      description: Manually track a view for analytics. Public endpoint.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: News article ID
+          schema:
+            type: integer
+          example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                location:
+                  type: string
+                  nullable: true
+                  description: Optional location data
+            example:
+              location: "New York, US"
+      responses:
+        "200":
+          description: View tracked
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "View tracked"
+                  data:
+                    type: object
+                    properties:
+                      view_count:
+                        type: integer
+                        example: 150
+
+  # =====================
+  # ANALYTICS ENDPOINTS
+  # =====================
+  /analytics/overview:
+    get:
+      tags:
+        - Analytics
+      summary: Get dashboard overview
+      description: Get counts for quick business insights. Admin/Editor only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/PeriodParam"
+        - $ref: "#/components/parameters/StartDateParam"
+        - $ref: "#/components/parameters/EndDateParam"
+      responses:
+        "200":
+          description: Dashboard overview fetched
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Dashboard overview fetched"
+                  data:
+                    $ref: "#/components/schemas/DashboardOverview"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /analytics/views:
+    get:
+      tags:
+        - Analytics
+      summary: Get total views
+      description: Get total and unique views across all articles. Admin/Editor only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/PeriodParam"
+        - $ref: "#/components/parameters/StartDateParam"
+        - $ref: "#/components/parameters/EndDateParam"
+      responses:
+        "200":
+          description: Total views fetched
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Total views fetched"
+                  data:
+                    $ref: "#/components/schemas/TotalViews"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /analytics/views/top:
+    get:
+      tags:
+        - Analytics
+      summary: Get most viewed news
+      description: Get top viewed news articles. Admin/Editor only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: limit
+          in: query
+          description: Number of articles to return
+          schema:
+            type: integer
+            default: 10
+          example: 10
+      responses:
+        "200":
+          description: Most viewed news fetched
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Most viewed news fetched"
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/MostViewedNews"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /analytics/views/devices:
+    get:
+      tags:
+        - Analytics
+      summary: Get views by device
+      description: Get view breakdown by device type. Admin/Editor only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/PeriodParam"
+        - $ref: "#/components/parameters/StartDateParam"
+        - $ref: "#/components/parameters/EndDateParam"
+      responses:
+        "200":
+          description: Views by device fetched
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Views by device fetched"
+                  data:
+                    $ref: "#/components/schemas/ViewsByDevice"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /analytics/views/peak-hours:
+    get:
+      tags:
+        - Analytics
+      summary: Get views by hour
+      description: Get peak engagement hours (0-23). Admin/Editor only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/PeriodParam"
+        - $ref: "#/components/parameters/StartDateParam"
+        - $ref: "#/components/parameters/EndDateParam"
+      responses:
+        "200":
+          description: Peak hours fetched
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Peak hours fetched"
+                  data:
+                    $ref: "#/components/schemas/ViewsByHour"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  /analytics/users/news:
+    get:
+      tags:
+        - Analytics
+      summary: Get user post analytics
+      description: Get post statistics by each user. Admin/Editor only.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/PeriodParam"
+        - $ref: "#/components/parameters/StartDateParam"
+        - $ref: "#/components/parameters/EndDateParam"
+      responses:
+        "200":
+          description: User post analytics fetched
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "User post analytics fetched"
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/UserPostAnalytics"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
+  # =====================
+  # SEED ENDPOINTS (Development)
+  # =====================
+  /seed:
+    post:
+      tags:
+        - Seed
+      summary: Seed all data
+      description: Seed users, categories, and news. Development only.
+      responses:
+        "200":
+          description: Database seeded successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Database seeded successfully"
+                  data:
+                    $ref: "#/components/schemas/SeedResult"
+    delete:
+      tags:
+        - Seed
+      summary: Clear all data
+      description: Delete all data from database. Development only. DANGEROUS!
+      responses:
+        "200":
+          description: All data cleared
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "All data cleared successfully"
+
+  /seed/users:
+    post:
+      tags:
+        - Seed
+      summary: Seed users only
+      description: Seed user data only. Development only.
+      responses:
+        "200":
+          description: Users seeded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Users seeded successfully"
+                  data:
+                    type: object
+                    properties:
+                      inserted:
+                        type: integer
+                        example: 12
+                      skipped:
+                        type: integer
+                        example: 0
+
+  /seed/categories:
+    post:
+      tags:
+        - Seed
+      summary: Seed categories only
+      description: Seed category data only. Development only.
+      responses:
+        "200":
+          description: Categories seeded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Categories seeded successfully"
+                  data:
+                    type: object
+                    properties:
+                      inserted:
+                        type: integer
+                        example: 8
+                      skipped:
+                        type: integer
+                        example: 0
+
+  /seed/news:
+    post:
+      tags:
+        - Seed
+      summary: Seed news only
+      description: Seed news data only. Requires users and categories. Development only.
+      responses:
+        "200":
+          description: News seeded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "News seeded successfully"
+                  data:
+                    type: object
+                    properties:
+                      inserted:
+                        type: integer
+                        example: 24
+                      skipped:
+                        type: integer
+                        example: 0
+        "500":
+          description: Missing dependencies
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                success: false
+                message: "No admin/editor users found. Please seed users first."
+                errors: []
+
+  /seed/reset:
+    post:
+      tags:
+        - Seed
+      summary: Reset and reseed
+      description: Clear all data and reseed. Development only. DANGEROUS!
+      responses:
+        "200":
+          description: Database reset and reseeded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Database reset and seeded successfully"
+                  data:
+                    $ref: "#/components/schemas/SeedResult"

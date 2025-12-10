@@ -1,0 +1,22 @@
+# Development Dockerfile with hot reload
+FROM node:lts-alpine3.23
+
+# Install pnpm
+RUN corepack enable && corepack prepare pnpm@latest --activate
+
+WORKDIR /app
+
+# Copy package files
+COPY package.json pnpm-lock.yaml* ./
+
+# Install all dependencies (including devDependencies)
+RUN pnpm install
+
+# Copy source code
+COPY . .
+
+# Expose port
+EXPOSE 5000
+
+# Start with hot reload
+CMD ["pnpm", "dev"]
