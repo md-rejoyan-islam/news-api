@@ -100,8 +100,8 @@ News Management System is a full-featured backend API that enables organizations
 1. **Clone the repository**
 
    ```bash
-   git clone <repository-url>
-   cd news-management-system
+   git clone https://github.com/md-rejoyan-islam/news-api
+   cd news-api
    ```
 
 2. **Install dependencies**
